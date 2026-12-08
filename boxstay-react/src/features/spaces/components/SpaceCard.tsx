@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Heart, Star } from "lucide-react";
 import type { SpaceDto } from "@/shared/types/api";
 import { CATEGORY_LABELS, formatKRW } from "@/shared/constants/boxSpecs";
+import useAuthStore from "@/shared/stores/useAuthStore";
 import "./SpaceCard.scss";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export default function SpaceCard({ space }: Props) {
+  const user = useAuthStore((s) => s.user);
+  const isOwner = Boolean(user && user.id === space.hostId);
   const images = space.imageUrls?.length
     ? space.imageUrls
     : ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80"];
@@ -41,7 +44,11 @@ export default function SpaceCard({ space }: Props) {
       <div className="bs-card__media">
         <img src={images[imgIdx]} alt={space.title} loading="lazy" />
 
-        {space.badge && <span className="bs-card__badge">{space.badge}</span>}
+        {isOwner ? (
+          <span className="bs-card__badge bs-card__badge--mine">내 공간</span>
+        ) : (
+          space.badge && <span className="bs-card__badge">{space.badge}</span>
+        )}
 
         <button
           type="button"

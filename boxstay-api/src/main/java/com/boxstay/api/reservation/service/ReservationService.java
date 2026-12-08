@@ -30,6 +30,10 @@ public class ReservationService {
                 .filter(SpaceEntity::getActive)
                 .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "공간을 찾을 수 없습니다."));
 
+        if (space.getHost().getId().equals(guest.getId())) {
+            throw new BusinessException("본인이 등록한 공간에는 예약 신청할 수 없습니다.");
+        }
+
         String size = req.getBoxSize().toUpperCase();
         int maxCap;
         int unitPrice;

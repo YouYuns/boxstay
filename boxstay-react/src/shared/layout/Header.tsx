@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Menu, Package, Search, User, LogOut, LayoutDashboard, CalendarCheck, PlusCircle } from "lucide-react";
+import { Menu, Package, Search, User, LogOut, LayoutDashboard, CalendarCheck, PlusCircle, RefreshCw } from "lucide-react";
+import { authService } from "@/services/authService";
 import useAuthStore from "@/shared/stores/useAuthStore";
 import "./Header.scss";
 
 export default function Header() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, openLoginModal, logout } = useAuthStore();
+  const { user, openLoginModal, setAuth, logout } = useAuthStore();
 
   const [keyword, setKeyword] = useState(searchParams.get("keyword") || "");
   const [boxSize, setBoxSize] = useState(searchParams.get("boxSize") || "M");
@@ -48,6 +49,19 @@ export default function Header() {
       return;
     }
     navigate("/host/new");
+  };
+
+  const isHost = user?.role === "HOST";
+
+  const handleQuickSwitch = async () => {
+    const target = isHost ? "guest" : "host";
+    try {
+      const res = await authService.demoLogin(target);
+      setAuth(res.accessToken, res.user);
+      setMenuOpen(false);
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
@@ -109,9 +123,14 @@ export default function Header() {
             >
               <Menu size={16} />
               {user ? (
-                <span className="bs-user-menu__avatar">
-                  {user.name.slice(0, 1)}
-                </span>
+                <>
+                  <span className={`bs-role-pill ${isHost ? "is-host" : "is-guest"}`}>
+                    {isHost ? "호스트" : "게스트"}
+                  </span>
+                  <span className="bs-user-menu__avatar">
+                    {user.name.slice(0, 1)}
+                  </span>
+                </>
               ) : (
                 <span className="bs-user-menu__avatar bs-user-menu__avatar--guest">
                   <User size={15} />
@@ -124,9 +143,17 @@ export default function Header() {
                 {user ? (
                   <>
                     <div className="bs-user-menu__profile">
-                      <strong>{user.name}</strong>
+                      <strong>
+                        {user.name}{" "}
+                        <em className={`bs-role-tag ${isHost ? "is-host" : "is-guest"}`}>
+                          {isHost ? "호스트" : "게스트"}
+                        </em>
+                      </strong>
                       <span>{user.email}</span>
                     </div>
+                    <button type="button" className="bs-switch-role" onClick={handleQuickSwitch}>
+                      <RefreshCw size={15} /> {isHost ? "게스트(박서준)로 체험 전환" : "호스트(김민수)로 체험 전환"}
+                    </button>
                     <div className="bs-user-menu__sep" />
                     <button
                       type="button"

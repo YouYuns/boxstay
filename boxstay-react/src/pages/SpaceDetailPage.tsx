@@ -83,6 +83,7 @@ export default function SpaceDetailPage() {
   };
 
   const currentAvailable = availableMap[boxSize];
+  const isMySpace = Boolean(user && space && user.id === space.hostId);
   const unitPrice = priceMap[boxSize];
   const subtotal = unitPrice * boxCount * months;
   const deposit = 10000 * boxCount;
@@ -412,19 +413,31 @@ export default function SpaceDetailPage() {
               </div>
             )}
 
+            {isMySpace && (
+              <div className="bs-booking-card__owner-notice">
+                <strong>내가 등록한 공간입니다</strong>
+                <span>본인 공간에는 예약 신청할 수 없으며, 호스트 관리에서 요청을 승인할 수 있습니다.</span>
+                <Link to="/host/dashboard" className="btn-outline bs-owner-btn">
+                  호스트 관리로 이동
+                </Link>
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn-primary bs-booking-card__cta"
-              disabled={submitting || currentAvailable < 1}
+              disabled={submitting || currentAvailable < 1 || isMySpace}
             >
               <Package size={17} />
-              {submitting
-                ? "예약 요청 중..."
-                : currentAvailable < 1
-                  ? "해당 규격 마감"
-                  : user
-                    ? "보관 예약 요청하기"
-                    : "로그인 후 예약 요청하기"}
+              {isMySpace
+                ? "내 공간 (예약 불가)"
+                : submitting
+                  ? "예약 요청 중..."
+                  : currentAvailable < 1
+                    ? "해당 규격 마감"
+                    : user
+                      ? "보관 예약 요청하기"
+                      : "로그인 후 예약 요청하기"}
             </button>
 
             <p className="bs-booking-card__note">호스트 승인 시 고유 박스 번호표(예: B-01)가 자동 발급됩니다.</p>
