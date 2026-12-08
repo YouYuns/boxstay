@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ImagePlus, Trash2, UploadCloud } from "lucide-react";
+import { Calculator, ImagePlus, Sparkles, Trash2, UploadCloud } from "lucide-react";
 import { fileService } from "@/services/fileService";
 import { spaceService } from "@/services/spaceService";
-import { AMENITY_OPTIONS } from "@/shared/constants/boxSpecs";
+import { AMENITY_OPTIONS, formatKRW } from "@/shared/constants/boxSpecs";
 import useAuthStore from "@/shared/stores/useAuthStore";
 import "./HostNewSpacePage.scss";
 
@@ -19,19 +19,46 @@ export default function HostNewSpacePage() {
   const [description, setDescription] = useState("");
   const [rules, setRules] = useState("");
 
-  const [maxBoxesS, setMaxBoxesS] = useState(8);
-  const [maxBoxesM, setMaxBoxesM] = useState(6);
-  const [maxBoxesL, setMaxBoxesL] = useState(3);
+  const [maxBoxesS, setMaxBoxesS] = useState(10);
+  const [maxBoxesM, setMaxBoxesM] = useState(15);
+  const [maxBoxesL, setMaxBoxesL] = useState(5);
 
-  const [pricePerMonthS, setPricePerMonthS] = useState(10000);
-  const [pricePerMonthM, setPricePerMonthM] = useState(15000);
-  const [pricePerMonthL, setPricePerMonthL] = useState(22000);
+  const [pricePerMonthS, setPricePerMonthS] = useState(16000);
+  const [pricePerMonthM, setPricePerMonthM] = useState(22000);
+  const [pricePerMonthL, setPricePerMonthL] = useState(28000);
 
-  const [amenities, setAmenities] = useState<string[]>(["항온/제습", "엘리베이터", "도어락 보안"]);
+  const [amenities, setAmenities] = useState<string[]>([
+    "항온/제습",
+    "철제 앵글 선반",
+    "봉인 씰 제공",
+    "엘리베이터",
+  ]);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const totalBoxes = maxBoxesS + maxBoxesM + maxBoxesL;
+  const maxMonthlyRevenue =
+    maxBoxesS * pricePerMonthS + maxBoxesM * pricePerMonthM + maxBoxesL * pricePerMonthL;
+
+  const applyMasterBedroomPreset = () => {
+    setTitle("안방 통째로 3단 철제 앵글 스토리지 · 대형 50박스 수용");
+    setCategory("STORAGE");
+    setCity("서울");
+    setDistrict("강남구 대치동");
+    setAddressDetail("아파트 안방 전용 3단 앵글 선반 (구루마 카트 비치)");
+    setMaxBoxesS(15);
+    setMaxBoxesM(25);
+    setMaxBoxesL(10);
+    setPricePerMonthS(18000);
+    setPricePerMonthM(25000);
+    setPricePerMonthL(30000);
+    setAmenities(["항온/제습", "철제 앵글 선반", "이동식 카트(구루마)", "봉인 씰 제공", "리빙박스 제공", "엘리베이터"]);
+    setDescription(
+      "거실과 작은방은 주거 공간으로 쓰면서, 넓은 안방 벽면에 3단 조립식 철제 앵글을 설치해 50박스 이상 수납할 수 있는 미니 창고입니다. 청소나 숙박객 응대 없이 편한 시간에만 예약제로 박스를 입·출고합니다.",
+    );
+  };
 
   if (!user) {
     return (
@@ -167,15 +194,20 @@ export default function HostNewSpacePage() {
         </section>
 
         <section className="bs-host-form__section">
-          <h3>2. 규격 박스 수용량 및 월 요금</h3>
+          <div className="bs-section-head">
+            <h3>2. 규격 박스(50L~100L) 수용량 및 월 요금</h3>
+            <button type="button" className="bs-preset-btn" onClick={applyMasterBedroomPreset}>
+              <Sparkles size={14} /> 안방 3단 앵글 50박스 시뮬레이션 채우기
+            </button>
+          </div>
           <div className="bs-box-table">
             <div className="bs-box-table__row bs-box-table__head">
-              <span>규격</span>
+              <span>표준 규격 (이삿짐/리빙박스)</span>
               <span>최대 보관 개수</span>
               <span>박스당 월 요금 (원)</span>
             </div>
             <div className="bs-box-table__row">
-              <strong>S 박스 (35×25×20cm)</strong>
+              <strong>S 박스 (50L · 우체국 5호)</strong>
               <input
                 type="number"
                 min={0}
@@ -191,7 +223,7 @@ export default function HostNewSpacePage() {
               />
             </div>
             <div className="bs-box-table__row">
-              <strong>M 박스 (45×35×30cm)</strong>
+              <strong>M 박스 (70L · 표준 리빙박스)</strong>
               <input
                 type="number"
                 min={0}
@@ -207,7 +239,7 @@ export default function HostNewSpacePage() {
               />
             </div>
             <div className="bs-box-table__row">
-              <strong>L 박스 (60×45×40cm)</strong>
+              <strong>L 박스 (100L · 대형 이삿짐)</strong>
               <input
                 type="number"
                 min={0}
@@ -221,6 +253,27 @@ export default function HostNewSpacePage() {
                 value={pricePerMonthL}
                 onChange={(e) => setPricePerMonthL(Number(e.target.value))}
               />
+            </div>
+          </div>
+
+          <div className="bs-revenue-sim">
+            <div className="bs-revenue-sim__top">
+              <Calculator size={18} />
+              <strong>호스트 예상 월 수익 시뮬레이터</strong>
+            </div>
+            <div className="bs-revenue-sim__numbers">
+              <div>
+                <span>총 수용 가능 박스</span>
+                <strong>{totalBoxes}박스</strong>
+              </div>
+              <div>
+                <span>100% 만실 시 월 예상 수익</span>
+                <strong className="accent">{formatKRW(maxMonthlyRevenue)} / 월</strong>
+              </div>
+              <div>
+                <span>70% 가동 시 안정 월 수익</span>
+                <strong>{formatKRW(Math.round(maxMonthlyRevenue * 0.7))} / 월</strong>
+              </div>
             </div>
           </div>
         </section>

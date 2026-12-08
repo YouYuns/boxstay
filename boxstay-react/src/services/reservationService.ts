@@ -8,6 +8,8 @@ export interface ReservationCreatePayload {
   boxCount: number;
   startDate: string;
   months: number;
+  sealRequested?: boolean;
+  termsAgreed?: boolean;
   memo?: string;
 }
 

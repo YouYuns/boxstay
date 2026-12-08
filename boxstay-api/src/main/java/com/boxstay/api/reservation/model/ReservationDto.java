@@ -20,14 +20,19 @@ public class ReservationDto {
     private Long guestId;
     private String guestName;
     private String guestEmail;
+    private String guestPhone;
     private String boxSize;
     private Integer boxCount;
     private LocalDate startDate;
     private Integer months;
     private LocalDate endDate;
     private Integer monthlyUnitPrice;
+    private Integer deposit;
     private Integer serviceFee;
     private Integer totalPrice;
+    private String boxCode;
+    private Boolean sealRequested;
+    private Boolean termsAgreed;
     private String memo;
     private String status;
     private LocalDateTime createdAt;
@@ -47,14 +52,19 @@ public class ReservationDto {
                 .guestId(entity.getGuest().getId())
                 .guestName(entity.getGuest().getName())
                 .guestEmail(entity.getGuest().getEmail())
+                .guestPhone(entity.getGuest().getPhone())
                 .boxSize(entity.getBoxSize())
                 .boxCount(entity.getBoxCount())
                 .startDate(entity.getStartDate())
                 .months(entity.getMonths())
                 .endDate(entity.getEndDate())
                 .monthlyUnitPrice(entity.getMonthlyUnitPrice())
+                .deposit(entity.getDeposit() != null ? entity.getDeposit() : 0)
                 .serviceFee(entity.getServiceFee())
                 .totalPrice(entity.getTotalPrice())
+                .boxCode(entity.getBoxCode())
+                .sealRequested(entity.getSealRequested() != null ? entity.getSealRequested() : true)
+                .termsAgreed(entity.getTermsAgreed() != null ? entity.getTermsAgreed() : true)
                 .memo(entity.getMemo())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())

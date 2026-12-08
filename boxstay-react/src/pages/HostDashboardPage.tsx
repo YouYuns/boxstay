@@ -78,7 +78,7 @@ export default function HostDashboardPage() {
           className={tab === "reservations" ? "is-active" : ""}
           onClick={() => setTab("reservations")}
         >
-          들어온 예약 요청 ({reservations.length})
+          들어온 예약 요청 · 보관 장부 ({reservations.length})
         </button>
         <button
           type="button"
@@ -123,12 +123,15 @@ export default function HostDashboardPage() {
                       {item.spaceTitle}
                     </Link>
                     <div className="bs-res-card__meta">
+                      {item.boxCode && <span className="bs-box-code">번호표 {item.boxCode}</span>}
                       <span>
                         <Package size={14} /> {item.boxSize}박스 {item.boxCount}개
                       </span>
                       <span>
                         <Calendar size={14} /> {item.startDate} ~ {item.endDate} ({item.months}개월)
                       </span>
+                      {item.guestPhone && <span>연락처 {item.guestPhone}</span>}
+                      {item.sealRequested && <span>🔒 봉인 씰</span>}
                     </div>
                     {item.memo && <p className="bs-res-card__memo">보관 메모: {item.memo}</p>}
                   </div>

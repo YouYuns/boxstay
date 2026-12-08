@@ -92,9 +92,11 @@ export default function MyTripsPage() {
                     {item.spaceTitle}
                   </Link>
                   <div className="bs-res-card__meta">
+                    {item.boxCode && <span className="bs-box-code">번호표 {item.boxCode}</span>}
                     <span>
                       <Package size={14} /> {item.boxSize}박스 {item.boxCount}개
                     </span>
+                    {item.deposit > 0 && <span>보증금 {formatKRW(item.deposit)} (출고 시 환급)</span>}
                     <span>
                       <Calendar size={14} /> {item.startDate} ~ {item.endDate} ({item.months}개월)
                     </span>

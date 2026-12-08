@@ -55,9 +55,22 @@ public class ReservationService {
             throw new BusinessException("선택하신 " + size + "박스 잔여 공간(" + available + "개)을 초과했습니다.");
         }
 
+        if (Boolean.FALSE.equals(req.getTermsAgreed())) {
+            throw new BusinessException("금지 품목 및 보관 특약에 동의해주세요.");
+        }
+
         int subtotal = unitPrice * req.getBoxCount() * req.getMonths();
+        int deposit = 10000 * req.getBoxCount(); // 박스당 1만원 보증금 (출고 시 환급)
         int serviceFee = (int) Math.round(subtotal * 0.08);
-        int totalPrice = subtotal + serviceFee;
+        int totalPrice = subtotal + serviceFee + deposit;
+
+        long existingCount = reservationRepository.count() + 1;
+        String zone = switch (size) {
+            case "S" -> "A";
+            case "M" -> "B";
+            default -> "C";
+        };
+        String boxCode = String.format("%s-%02d", zone, existingCount);
 
         ReservationEntity entity = ReservationEntity.builder()
                 .space(space)
@@ -68,8 +81,12 @@ public class ReservationService {
                 .months(req.getMonths())
                 .endDate(req.getStartDate().plusMonths(req.getMonths()))
                 .monthlyUnitPrice(unitPrice)
+                .deposit(deposit)
                 .serviceFee(serviceFee)
                 .totalPrice(totalPrice)
+                .boxCode(boxCode)
+                .sealRequested(!Boolean.FALSE.equals(req.getSealRequested()))
+                .termsAgreed(true)
                 .memo(req.getMemo())
                 .status("PENDING")
                 .build();

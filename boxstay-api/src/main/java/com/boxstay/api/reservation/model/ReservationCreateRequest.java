@@ -29,5 +29,9 @@ public class ReservationCreateRequest {
     @Min(value = 1, message = "보관 기간은 최소 1개월입니다.")
     private Integer months;
 
+    private Boolean sealRequested = true;
+
+    private Boolean termsAgreed = true;
+
     private String memo;
 }

@@ -34,6 +34,8 @@ export default function SpaceDetailPage() {
     return d.toISOString().split("T")[0];
   });
   const [memo, setMemo] = useState("");
+  const [sealRequested, setSealRequested] = useState(true);
+  const [termsAgreed, setTermsAgreed] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -81,8 +83,9 @@ export default function SpaceDetailPage() {
   const currentAvailable = availableMap[boxSize];
   const unitPrice = priceMap[boxSize];
   const subtotal = unitPrice * boxCount * months;
+  const deposit = 10000 * boxCount;
   const serviceFee = Math.round(subtotal * 0.08);
-  const totalPrice = subtotal + serviceFee;
+  const totalPrice = subtotal + serviceFee + deposit;
 
   const images = space.imageUrls?.length
     ? space.imageUrls
@@ -110,6 +113,11 @@ export default function SpaceDetailPage() {
       return;
     }
 
+    if (!termsAgreed) {
+      setFeedback({ type: "err", text: "금지 품목 및 보관 배상 특약에 동의해주세요." });
+      return;
+    }
+
     setSubmitting(true);
     try {
       await reservationService.create({
@@ -118,6 +126,8 @@ export default function SpaceDetailPage() {
         boxCount,
         startDate,
         months,
+        sealRequested,
+        termsAgreed,
         memo,
       });
       setFeedback({ type: "ok", text: "예약 요청이 완료되었습니다! 내 보관 예약 페이지로 이동합니다." });
@@ -322,10 +332,31 @@ export default function SpaceDetailPage() {
               <label>보관 물품 간단 메모 (선택)</label>
               <input
                 type="text"
-                placeholder="예: 겨울 패딩, 캠핑 장비, 서적 등"
+                placeholder="예: 원룸 겨울옷, 이사 임시짐, 취미 수집품 등"
                 value={memo}
                 onChange={(e) => setMemo(e.target.value)}
               />
+            </div>
+
+            <div className="bs-booking-card__checks">
+              <label className="bs-check-row">
+                <input
+                  type="checkbox"
+                  checked={sealRequested}
+                  onChange={(e) => setSealRequested(e.target.checked)}
+                />
+                <span>특수 봉인 씰(Seal) / 자물쇠 보안 적용 요청 (프라이버시 보장)</span>
+              </label>
+              <label className="bs-check-row">
+                <input
+                  type="checkbox"
+                  checked={termsAgreed}
+                  onChange={(e) => setTermsAgreed(e.target.checked)}
+                />
+                <span>
+                  [필수] 음식물·위험물·불법/악취 물품 반입 금지 및 보관 배상 한계 특약에 동의합니다.
+                </span>
+              </label>
             </div>
 
             {feedback && (
@@ -349,7 +380,7 @@ export default function SpaceDetailPage() {
                     : "로그인 후 예약 요청하기"}
             </button>
 
-            <p className="bs-booking-card__note">호스트 승인 전까지는 결제가 진행되지 않습니다.</p>
+            <p className="bs-booking-card__note">호스트 승인 시 고유 박스 번호표(예: B-01)가 자동 발급됩니다.</p>
 
             <div className="bs-booking-card__summary">
               <div>
@@ -357,6 +388,10 @@ export default function SpaceDetailPage() {
                   {formatKRW(unitPrice)} × {boxCount}박스 × {months}개월
                 </span>
                 <span>{formatKRW(subtotal)}</span>
+              </div>
+              <div>
+                <span>보증금 (박스당 ₩10,000 · 출고 시 환급)</span>
+                <span>{formatKRW(deposit)}</span>
               </div>
               <div>
                 <span>박스스테이 안전보관 수수료 (8%)</span>

@@ -48,10 +48,25 @@ public class ReservationEntity {
     private Integer monthlyUnitPrice;
 
     @Column(nullable = false)
+    @Builder.Default
+    private Integer deposit = 0;
+
+    @Column(nullable = false)
     private Integer serviceFee;
 
     @Column(nullable = false)
     private Integer totalPrice;
+
+    @Column(length = 40)
+    private String boxCode; // 예: A-01, B-03 (호스트 구역·번호표)
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean sealRequested = true; // 특수 봉인 씰 / 자물쇠 보안
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean termsAgreed = true; // 금지품목 및 책임한계 특약 동의
 
     @Column(length = 400)
     private String memo;

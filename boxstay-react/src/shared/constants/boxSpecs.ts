@@ -9,33 +9,33 @@ export interface BoxSpec {
 export const BOX_SPECS: BoxSpec[] = [
   {
     size: "S",
-    label: "S 박스 (스몰)",
-    dimensions: "35 × 25 × 20 cm",
-    maxWeight: "최대 10kg",
-    examples: "책 15권, 신발 2켤레, 소형 가전, 피규어",
+    label: "S 박스 (50L · 우체국 5호 / 소형 리빙박스)",
+    dimensions: "48 × 38 × 30 cm (50L)",
+    maxWeight: "최대 15kg",
+    examples: "책 20권, 신발·소형 가전, 키덜트 수집품·피규어",
   },
   {
     size: "M",
-    label: "M 박스 (미디엄 · 표준)",
-    dimensions: "45 × 35 × 30 cm",
-    maxWeight: "최대 15kg",
-    examples: "겨울 패딩 2~3벌, 니트/의류, 우체국 5호 수준",
+    label: "M 박스 (70L · 표준 이삿짐 / 리빙박스)",
+    dimensions: "55 × 40 × 35 cm (70L)",
+    maxWeight: "최대 20kg",
+    examples: "원룸 계절옷·겨울 패딩, 소형 캠핑용품, 이사 임시짐",
   },
   {
     size: "L",
-    label: "L 박스 (라지)",
-    dimensions: "60 × 45 × 40 cm",
-    maxWeight: "최대 20kg",
-    examples: "겨울 이불 세트, 캠핑 장비, 캐리어급 대용량",
+    label: "L 박스 (100L · 대형 이삿짐 / 리빙박스)",
+    dimensions: "65 × 45 × 40 cm (100L)",
+    maxWeight: "최대 25kg",
+    examples: "겨울 이불 세트, 대형 캠핑장비, 대량 살림살이",
   },
 ];
 
 export const SPACE_CATEGORIES = [
   { key: "ALL", label: "전체 공간" },
-  { key: "PANTRY", label: "팬트리/수납장" },
+  { key: "STORAGE", label: "안방·앵글창고" },
+  { key: "PANTRY", label: "팬트리/알파룸" },
   { key: "DRESSROOM", label: "드레스룸/옷장" },
   { key: "VERANDA", label: "베란다/다용도실" },
-  { key: "STORAGE", label: "창고/독립공간" },
   { key: "STUDIO", label: "원룸/오피스텔" },
   { key: "CLIMATE", label: "항온·제습" },
   { key: "CCTV", label: "CCTV 보안" },
@@ -45,20 +45,22 @@ export const SPACE_CATEGORIES = [
 
 export const AMENITY_OPTIONS = [
   "항온/제습",
+  "철제 앵글 선반",
+  "이동식 카트(구루마)",
+  "봉인 씰 제공",
+  "리빙박스 제공",
   "24시간 CCTV",
   "엘리베이터",
   "도어락 보안",
   "무료 주차",
-  "1층 진입",
   "비대면 픽업",
-  "실내 쾌적",
 ];
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  PANTRY: "팬트리 · 수납장",
+  PANTRY: "팬트리 · 알파룸",
   DRESSROOM: "드레스룸 · 옷장",
   VERANDA: "베란다 · 다용도실",
-  STORAGE: "독립 창고",
+  STORAGE: "안방 · 앵글 스토리지",
   STUDIO: "원룸 · 오피스텔",
 };
 
