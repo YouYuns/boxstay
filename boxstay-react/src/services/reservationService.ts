@@ -10,6 +10,8 @@ export interface ReservationCreatePayload {
   months: number;
   sealRequested?: boolean;
   termsAgreed?: boolean;
+  inspectionAgreed?: boolean;
+  visitTimeSlot?: string;
   memo?: string;
 }
 

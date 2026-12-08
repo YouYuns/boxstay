@@ -57,4 +57,9 @@ public class SpaceCreateRequest {
 
     private List<String> amenities;
     private List<String> imageUrls;
+
+    private String ownershipType;
+    private String availableHours;
+    private Boolean legalConfirmed = true;
+    private Integer maxLiabilityPerBox = 300000;
 }

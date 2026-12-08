@@ -34,7 +34,9 @@ export default function SpaceDetailPage() {
     return d.toISOString().split("T")[0];
   });
   const [memo, setMemo] = useState("");
+  const [visitTimeSlot, setVisitTimeSlot] = useState("");
   const [sealRequested, setSealRequested] = useState(true);
+  const [inspectionAgreed, setInspectionAgreed] = useState(true);
   const [termsAgreed, setTermsAgreed] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -113,8 +115,11 @@ export default function SpaceDetailPage() {
       return;
     }
 
-    if (!termsAgreed) {
-      setFeedback({ type: "err", text: "금지 품목 및 보관 배상 특약에 동의해주세요." });
+    if (!termsAgreed || !inspectionAgreed) {
+      setFeedback({
+        type: "err",
+        text: "금지 품목 특약 및 입고 시 개봉 확인·봉인 절차에 모두 동의해주세요.",
+      });
       return;
     }
 
@@ -127,7 +132,9 @@ export default function SpaceDetailPage() {
         startDate,
         months,
         sealRequested,
+        inspectionAgreed,
         termsAgreed,
+        visitTimeSlot: visitTimeSlot || space.availableHours,
         memo,
       });
       setFeedback({ type: "ok", text: "예약 요청이 완료되었습니다! 내 보관 예약 페이지로 이동합니다." });
@@ -248,10 +255,29 @@ export default function SpaceDetailPage() {
           </section>
 
           <section className="bs-detail__section">
-            <h3>보관 이용 규칙</h3>
+            <h3>보관 이용 규칙 · 안심 운영 정책</h3>
             <div className="bs-rules-box">
               <ShieldCheck size={20} />
-              <p>{space.rules}</p>
+              <div>
+                <p>{space.rules}</p>
+                <ul className="bs-safety-list">
+                  <li>
+                    <strong>공간 적법성 · 소유 구분:</strong>{" "}
+                    {space.ownershipType || "자가 아파트 (소량 · 정기 슬롯 공유)"} (임대차·관리규약 확인 완료)
+                  </li>
+                  <li>
+                    <strong>정기 입·출고 가능 시간:</strong>{" "}
+                    {space.availableHours || "화·목 18:00~20:00 / 토 10:00~12:00 (예약제 · 수시 방문 불가)"}
+                  </li>
+                  <li>
+                    <strong>개봉 검수 후 즉시 봉인:</strong> 입고 시 호스트 입회 하에 열린 상태로 품목 육안 확인 → 즉시 봉인 씰/자물쇠 부착
+                  </li>
+                  <li>
+                    <strong>배상 책임 한도:</strong> 박스당 최대{" "}
+                    {formatKRW(space.maxLiabilityPerBox || 300000)} 한도 (현금·귀금속·고가품 보관 제한)
+                  </li>
+                </ul>
+              </div>
             </div>
           </section>
         </div>
@@ -329,6 +355,16 @@ export default function SpaceDetailPage() {
             </div>
 
             <div className="bs-booking-card__memo">
+              <label>희망 입·출고 방문 시간대 (사전 예약제)</label>
+              <input
+                type="text"
+                placeholder={space.availableHours || "예: 화·목 18:00~20:00 중 방문"}
+                value={visitTimeSlot}
+                onChange={(e) => setVisitTimeSlot(e.target.value)}
+              />
+            </div>
+
+            <div className="bs-booking-card__memo">
               <label>보관 물품 간단 메모 (선택)</label>
               <input
                 type="text"
@@ -350,11 +386,22 @@ export default function SpaceDetailPage() {
               <label className="bs-check-row">
                 <input
                   type="checkbox"
+                  checked={inspectionAgreed}
+                  onChange={(e) => setInspectionAgreed(e.target.checked)}
+                />
+                <span>
+                  [필수] 입고 시 호스트 입회 하에 개봉 품목 육안 확인 후 봉인하는 절차에 동의합니다.
+                </span>
+              </label>
+              <label className="bs-check-row">
+                <input
+                  type="checkbox"
                   checked={termsAgreed}
                   onChange={(e) => setTermsAgreed(e.target.checked)}
                 />
                 <span>
-                  [필수] 음식물·위험물·불법/악취 물품 반입 금지 및 보관 배상 한계 특약에 동의합니다.
+                  [필수] 음식물·장물·위험물 반입 금지 및 박스당 최대{" "}
+                  {formatKRW(space.maxLiabilityPerBox || 300000)} 배상 한계 특약에 동의합니다.
                 </span>
               </label>
             </div>

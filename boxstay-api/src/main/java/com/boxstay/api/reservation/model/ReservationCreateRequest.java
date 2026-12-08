@@ -33,5 +33,9 @@ public class ReservationCreateRequest {
 
     private Boolean termsAgreed = true;
 
+    private Boolean inspectionAgreed = true;
+
+    private String visitTimeSlot;
+
     private String memo;
 }

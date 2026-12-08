@@ -131,6 +131,8 @@ export default function HostDashboardPage() {
                         <Calendar size={14} /> {item.startDate} ~ {item.endDate} ({item.months}개월)
                       </span>
                       {item.guestPhone && <span>연락처 {item.guestPhone}</span>}
+                      {item.visitTimeSlot && <span>방문시간 {item.visitTimeSlot}</span>}
+                      {item.inspectionAgreed && <span>🔍 개봉확인·봉인 동의</span>}
                       {item.sealRequested && <span>🔒 봉인 씰</span>}
                     </div>
                     {item.memo && <p className="bs-res-card__memo">보관 메모: {item.memo}</p>}

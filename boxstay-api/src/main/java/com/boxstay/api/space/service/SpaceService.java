@@ -99,6 +99,10 @@ public class SpaceService {
                 .rating(5.0)
                 .reviewCount(0)
                 .badge("신규 공간")
+                .ownershipType(StringUtils.hasText(req.getOwnershipType()) ? req.getOwnershipType() : "자가 아파트/빌라 (소량 공유)")
+                .availableHours(StringUtils.hasText(req.getAvailableHours()) ? req.getAvailableHours() : "화·목 18:00~20:00 / 토 10:00~12:00 (예약제)")
+                .legalConfirmed(!Boolean.FALSE.equals(req.getLegalConfirmed()))
+                .maxLiabilityPerBox(req.getMaxLiabilityPerBox() != null ? req.getMaxLiabilityPerBox() : 300000)
                 .active(true)
                 .build();
 

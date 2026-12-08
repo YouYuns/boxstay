@@ -86,6 +86,10 @@ public class DataInitializer implements CommandLineRunner {
                 .rating(4.98)
                 .reviewCount(42)
                 .badge("시니어 슈퍼호스트")
+                .ownershipType("자가 아파트 (소량 · 정기 슬롯 공유)")
+                .availableHours("화·목 18:00~20:00 / 토 10:00~12:00 (예약제)")
+                .legalConfirmed(true)
+                .maxLiabilityPerBox(300000)
                 .build());
 
         SpaceEntity s2 = spaceRepository.save(SpaceEntity.builder()
@@ -113,6 +117,10 @@ public class DataInitializer implements CommandLineRunner {
                 .rating(4.95)
                 .reviewCount(31)
                 .badge("게스트 선호")
+                .ownershipType("자가 아파트 (이웃 · 본인인증 전용)")
+                .availableHours("월·수·금 19:00~21:00 / 현관 비대면 전달")
+                .legalConfirmed(true)
+                .maxLiabilityPerBox(300000)
                 .build());
 
         spaceRepository.save(SpaceEntity.builder()
@@ -138,7 +146,11 @@ public class DataInitializer implements CommandLineRunner {
                 ))
                 .rating(4.88)
                 .reviewCount(19)
-                .badge("게스트 선호")
+                .badge("1층 단독주택 · 합법 창고")
+                .ownershipType("자가 단독주택 1층 독립 공간")
+                .availableHours("평일 10:00~19:00 / 주말 10:00~15:00 (예약제)")
+                .legalConfirmed(true)
+                .maxLiabilityPerBox(500000)
                 .build());
 
         spaceRepository.save(SpaceEntity.builder()
@@ -287,6 +299,8 @@ public class DataInitializer implements CommandLineRunner {
                 .boxCode("B-01")
                 .sealRequested(true)
                 .termsAgreed(true)
+                .inspectionAgreed(true)
+                .visitTimeSlot("화·목 18:00~20:00")
                 .memo("원룸 이사 임시짐 · 겨울 패딩 및 취미용품 70L 리빙박스 2개 (봉인 씰 요청)")
                 .status("PENDING")
                 .build());
@@ -306,6 +320,8 @@ public class DataInitializer implements CommandLineRunner {
                 .boxCode("A-02")
                 .sealRequested(true)
                 .termsAgreed(true)
+                .inspectionAgreed(true)
+                .visitTimeSlot("월·수·금 19:00~21:00")
                 .memo("키덜트 피규어 및 전공 서적 50L 우체국 5호 박스 3개 보관 중")
                 .status("APPROVED")
                 .build());

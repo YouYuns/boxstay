@@ -222,6 +222,26 @@
   }
 }
 
+.bs-legal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: $radius-sm;
+  background: $bg-soft;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: $text-primary;
+  cursor: pointer;
+
+  input {
+    margin-top: 3px;
+    accent-color: $brand-primary;
+    flex-shrink: 0;
+  }
+}
+
 .bs-chip-group {
   display: flex;
   flex-wrap: wrap;

@@ -284,6 +284,21 @@
   }
 }
 
+.bs-safety-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $text-primary;
+
+  strong {
+    color: $text-primary;
+  }
+}
+
 .bs-booking-card {
   position: sticky;
   top: 104px;

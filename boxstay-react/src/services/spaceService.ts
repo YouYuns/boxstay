@@ -25,6 +25,10 @@ export interface SpaceCreatePayload {
   pricePerMonthL: number;
   amenities: string[];
   imageUrls: string[];
+  ownershipType?: string;
+  availableHours?: string;
+  legalConfirmed?: boolean;
+  maxLiabilityPerBox?: number;
 }
 
 export const spaceService = {

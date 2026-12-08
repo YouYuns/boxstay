@@ -68,6 +68,13 @@ public class ReservationEntity {
     @Builder.Default
     private Boolean termsAgreed = true; // 금지품목 및 책임한계 특약 동의
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean inspectionAgreed = true; // 입고 시 개봉 육안 확인 후 봉인 씰 부착 동의
+
+    @Column(length = 80)
+    private String visitTimeSlot; // 사전 예약 입·출고 시간대
+
     @Column(length = 400)
     private String memo;
 

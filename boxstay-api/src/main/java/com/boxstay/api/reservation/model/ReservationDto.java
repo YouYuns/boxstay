@@ -33,6 +33,8 @@ public class ReservationDto {
     private String boxCode;
     private Boolean sealRequested;
     private Boolean termsAgreed;
+    private Boolean inspectionAgreed;
+    private String visitTimeSlot;
     private String memo;
     private String status;
     private LocalDateTime createdAt;
@@ -65,6 +67,8 @@ public class ReservationDto {
                 .boxCode(entity.getBoxCode())
                 .sealRequested(entity.getSealRequested() != null ? entity.getSealRequested() : true)
                 .termsAgreed(entity.getTermsAgreed() != null ? entity.getTermsAgreed() : true)
+                .inspectionAgreed(entity.getInspectionAgreed() != null ? entity.getInspectionAgreed() : true)
+                .visitTimeSlot(entity.getVisitTimeSlot())
                 .memo(entity.getMemo())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())

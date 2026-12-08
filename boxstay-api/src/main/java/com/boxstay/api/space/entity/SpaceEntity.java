@@ -85,6 +85,20 @@ public class SpaceEntity {
     @Column(length = 40)
     private String badge; // 게스트 선호, 슈퍼호스트, 신규 공간 등
 
+    @Column(length = 60)
+    private String ownershipType; // 자가 단독/상가 | 자가 공동주택(소량) | 상가/오피스 유휴창고
+
+    @Column(length = 120)
+    private String availableHours; // 고정 입·출고 가능 시간대 (24시간 대기 방지)
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean legalConfirmed = true; // 임대차·관리규약 위반 없음 확인
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer maxLiabilityPerBox = 300000; // 박스당 배상 한도 (예: 30만원)
+
     @Column(nullable = false)
     @Builder.Default
     private Boolean active = true;

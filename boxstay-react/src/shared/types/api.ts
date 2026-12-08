@@ -48,6 +48,10 @@ export interface SpaceDto {
   rating: number;
   reviewCount: number;
   badge?: string;
+  ownershipType?: string;
+  availableHours?: string;
+  legalConfirmed?: boolean;
+  maxLiabilityPerBox?: number;
   createdAt: string;
 }
 
@@ -75,6 +79,8 @@ export interface ReservationDto {
   boxCode?: string;
   sealRequested?: boolean;
   termsAgreed?: boolean;
+  inspectionAgreed?: boolean;
+  visitTimeSlot?: string;
   memo?: string;
   status: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
   createdAt: string;

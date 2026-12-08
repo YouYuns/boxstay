@@ -33,6 +33,10 @@ export default function HostNewSpacePage() {
     "봉인 씰 제공",
     "엘리베이터",
   ]);
+  const [ownershipType, setOwnershipType] = useState("자가 아파트 (소량 · 정기 슬롯 공유)");
+  const [availableHours, setAvailableHours] = useState("화·목 18:00~20:00 / 토 10:00~12:00 (예약제)");
+  const [maxLiabilityPerBox, setMaxLiabilityPerBox] = useState(300000);
+  const [legalConfirmed, setLegalConfirmed] = useState(true);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -101,6 +105,10 @@ export default function HostNewSpacePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!legalConfirmed) {
+      setError("임대차 계약 및 공동주택 관리규약 준수 확인에 동의해주세요.");
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await spaceService.createSpace({
@@ -119,6 +127,10 @@ export default function HostNewSpacePage() {
         pricePerMonthL,
         amenities,
         imageUrls,
+        ownershipType,
+        availableHours,
+        legalConfirmed,
+        maxLiabilityPerBox,
       });
       navigate(`/spaces/${created.id}`);
     } catch (err: any) {
@@ -344,6 +356,54 @@ export default function HostNewSpacePage() {
               onChange={(e) => setRules(e.target.value)}
             />
           </div>
+        </section>
+
+        <section className="bs-host-form__section">
+          <h3>6. 안심 운영 · 법적 리스크 방지 설정</h3>
+          <div className="bs-field-row cols-3">
+            <div className="bs-field">
+              <label>공간 소유 / 건물 형태 *</label>
+              <select value={ownershipType} onChange={(e) => setOwnershipType(e.target.value)}>
+                <option value="자가 단독주택 1층 독립 공간">자가 단독주택 (법적/민원 최소)</option>
+                <option value="상가·오피스 유휴 창고">상가 · 유휴 오피스 공간</option>
+                <option value="자가 아파트 (소량 · 정기 슬롯 공유)">자가 아파트/빌라 (소량 공유)</option>
+                <option value="임대인 서면 동의 완료">임대인 서면 동의 완료 세대</option>
+              </select>
+            </div>
+            <div className="bs-field">
+              <label>고정 입·출고 시간대 (24시간 대기 방지) *</label>
+              <input
+                type="text"
+                placeholder="예: 화·목 18:00~20:00 / 토 10:00~12:00"
+                value={availableHours}
+                onChange={(e) => setAvailableHours(e.target.value)}
+                required
+              />
+            </div>
+            <div className="bs-field">
+              <label>박스당 최대 배상 한도 (특약)</label>
+              <select
+                value={maxLiabilityPerBox}
+                onChange={(e) => setMaxLiabilityPerBox(Number(e.target.value))}
+              >
+                <option value={200000}>박스당 최대 20만 원</option>
+                <option value={300000}>박스당 최대 30만 원 (표준)</option>
+                <option value={500000}>박스당 최대 50만 원</option>
+              </select>
+            </div>
+          </div>
+
+          <label className="bs-legal-check">
+            <input
+              type="checkbox"
+              checked={legalConfirmed}
+              onChange={(e) => setLegalConfirmed(e.target.checked)}
+            />
+            <span>
+              [필수] 임대차 계약 위반(무단 전대) 및 공동주택 관리규약·건축법상 위법 소지가 없음을 확인하며,
+              입고 시 개봉 품목 육안 확인 후 봉인하는 원칙을 준수합니다.
+            </span>
+          </label>
         </section>
 
         {error && <p className="bs-host-form__error">{error}</p>}

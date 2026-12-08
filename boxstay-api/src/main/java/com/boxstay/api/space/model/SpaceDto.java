@@ -37,6 +37,10 @@ public class SpaceDto {
     private Double rating;
     private Integer reviewCount;
     private String badge;
+    private String ownershipType;
+    private String availableHours;
+    private Boolean legalConfirmed;
+    private Integer maxLiabilityPerBox;
     private LocalDateTime createdAt;
 
     public static SpaceDto from(SpaceEntity entity, int usedS, int usedM, int usedL) {
@@ -73,6 +77,10 @@ public class SpaceDto {
                 .rating(entity.getRating())
                 .reviewCount(entity.getReviewCount())
                 .badge(entity.getBadge())
+                .ownershipType(entity.getOwnershipType() != null ? entity.getOwnershipType() : "자가 아파트/빌라 (소량 공유)")
+                .availableHours(entity.getAvailableHours() != null ? entity.getAvailableHours() : "화·목 18:00~20:00 / 토 10:00~12:00 (예약제)")
+                .legalConfirmed(entity.getLegalConfirmed() != null ? entity.getLegalConfirmed() : true)
+                .maxLiabilityPerBox(entity.getMaxLiabilityPerBox() != null ? entity.getMaxLiabilityPerBox() : 300000)
                 .createdAt(entity.getCreatedAt())
                 .build();
     }

@@ -55,8 +55,8 @@ public class ReservationService {
             throw new BusinessException("선택하신 " + size + "박스 잔여 공간(" + available + "개)을 초과했습니다.");
         }
 
-        if (Boolean.FALSE.equals(req.getTermsAgreed())) {
-            throw new BusinessException("금지 품목 및 보관 특약에 동의해주세요.");
+        if (Boolean.FALSE.equals(req.getTermsAgreed()) || Boolean.FALSE.equals(req.getInspectionAgreed())) {
+            throw new BusinessException("금지 품목 특약 및 입고 시 개봉 확인·봉인 절차에 동의해주세요.");
         }
 
         int subtotal = unitPrice * req.getBoxCount() * req.getMonths();
@@ -87,6 +87,10 @@ public class ReservationService {
                 .boxCode(boxCode)
                 .sealRequested(!Boolean.FALSE.equals(req.getSealRequested()))
                 .termsAgreed(true)
+                .inspectionAgreed(true)
+                .visitTimeSlot(req.getVisitTimeSlot() != null && !req.getVisitTimeSlot().isBlank()
+                        ? req.getVisitTimeSlot()
+                        : (space.getAvailableHours() != null ? space.getAvailableHours() : "주중 저녁 18:00~20:00"))
                 .memo(req.getMemo())
                 .status("PENDING")
                 .build();
