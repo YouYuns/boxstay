@@ -1,0 +1,12 @@
+.env
+/data/
+/uploads/
+boxstay-api/build/
+boxstay-api/.gradle/
+boxstay-api/data/
+boxstay-api/uploads/
+boxstay-react/node_modules/
+boxstay-react/dist/
+.idea/
+*.iml
+.DS_Store

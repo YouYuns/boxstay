@@ -1,0 +1,24 @@
+.bs-footer {
+  margin-top: 64px;
+  border-top: 1px solid $border-light;
+  background: $bg-soft;
+
+  &__inner {
+    padding-top: 24px;
+    padding-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    color: $text-secondary;
+  }
+
+  &__left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

@@ -1,0 +1,73 @@
+name: Build & Deploy BoxStay to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Build Verification (Spring Boot & React)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "corretto"
+
+      - name: Build Spring Boot API
+        working-directory: ./boxstay-api
+        run: |
+          chmod +x gradlew
+          ./gradlew bootJar --no-daemon
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build React Frontend
+        working-directory: ./boxstay-react
+        run: |
+          npm ci
+          npm run build
+
+  deploy:
+    name: Deploy to AWS EC2 via SSH
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check EC2 Secrets
+        id: check
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          if [ -z "$EC2_HOST" ]; then
+            echo "ready=false" >> $GITHUB_OUTPUT
+            echo "EC2_HOST Secret이 아직 등록되지 않아 배포 단계를 건너뜁니다. AWS EC2 세팅 후 Secrets를 등록해주세요."
+          else
+            echo "ready=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Deploy with Docker Compose on EC2
+        if: steps.check.outputs.ready == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          script: |
+            set -e
+            cd ~/boxstay
+            git pull origin main
+            docker compose up -d --build
+            docker image prune -f
+            docker compose ps

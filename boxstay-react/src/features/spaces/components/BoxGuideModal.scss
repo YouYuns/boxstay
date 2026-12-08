@@ -1,0 +1,115 @@
+.bs-guide-modal {
+  width: 100%;
+  max-width: 680px;
+  background: #ffffff;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-lg;
+  overflow: hidden;
+
+  &__header {
+    position: relative;
+    height: 60px;
+    border-bottom: 1px solid $border-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    left: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: $bg-soft;
+    }
+  }
+
+  &__body {
+    padding: 24px;
+  }
+
+  &__desc {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: $text-secondary;
+    line-height: 1.5;
+  }
+}
+
+.bs-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bs-guide-card {
+  border: 1px solid $border-default;
+  border-radius: $radius-md;
+  padding: 16px;
+  background: $bg-soft;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: $brand-primary;
+    margin-bottom: 12px;
+  }
+
+  &__size {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: $brand-primary;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  &__dim {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  &__weight {
+    font-size: 12px;
+    color: $brand-primary;
+    font-weight: 600;
+    margin: 4px 0 10px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: $text-secondary;
+    line-height: 1.45;
+  }
+}

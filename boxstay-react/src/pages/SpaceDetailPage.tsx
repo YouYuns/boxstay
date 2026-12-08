@@ -1,0 +1,375 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  MapPin,
+  Minus,
+  Package,
+  Plus,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
+import { spaceService } from "@/services/spaceService";
+import { reservationService } from "@/services/reservationService";
+import type { SpaceDto } from "@/shared/types/api";
+import { BOX_SPECS, CATEGORY_LABELS, formatKRW } from "@/shared/constants/boxSpecs";
+import useAuthStore from "@/shared/stores/useAuthStore";
+import "./SpaceDetailPage.scss";
+
+export default function SpaceDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, openLoginModal } = useAuthStore();
+
+  const [space, setSpace] = useState<SpaceDto | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [boxSize, setBoxSize] = useState<"S" | "M" | "L">("M");
+  const [boxCount, setBoxCount] = useState(1);
+  const [months, setMonths] = useState(1);
+  const [startDate, setStartDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split("T")[0];
+  });
+  const [memo, setMemo] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    spaceService
+      .getSpace(id)
+      .then((data) => setSpace(data))
+      .catch(() => setSpace(null))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="detail-container bs-detail-loading">
+        공간 정보를 불러오는 중입니다...
+      </div>
+    );
+  }
+
+  if (!space) {
+    return (
+      <div className="detail-container bs-detail-loading">
+        <p>존재하지 않는 공간입니다.</p>
+        <Link to="/" className="btn-outline">
+          목록으로 돌아가기
+        </Link>
+      </div>
+    );
+  }
+
+  const availableMap = {
+    S: space.availableBoxesS,
+    M: space.availableBoxesM,
+    L: space.availableBoxesL,
+  };
+
+  const priceMap = {
+    S: space.pricePerMonthS,
+    M: space.pricePerMonthM,
+    L: space.pricePerMonthL,
+  };
+
+  const currentAvailable = availableMap[boxSize];
+  const unitPrice = priceMap[boxSize];
+  const subtotal = unitPrice * boxCount * months;
+  const serviceFee = Math.round(subtotal * 0.08);
+  const totalPrice = subtotal + serviceFee;
+
+  const images = space.imageUrls?.length
+    ? space.imageUrls
+    : ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80"];
+
+  const handleSizeChange = (size: "S" | "M" | "L") => {
+    setBoxSize(size);
+    const maxAvail = availableMap[size];
+    if (boxCount > maxAvail) {
+      setBoxCount(Math.max(1, maxAvail));
+    }
+  };
+
+  const handleReserve = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+
+    if (currentAvailable < 1) {
+      setFeedback({ type: "err", text: "선택한 규격 박스의 잔여 보관 공간이 없습니다." });
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await reservationService.create({
+        spaceId: space.id,
+        boxSize,
+        boxCount,
+        startDate,
+        months,
+        memo,
+      });
+      setFeedback({ type: "ok", text: "예약 요청이 완료되었습니다! 내 보관 예약 페이지로 이동합니다." });
+      setTimeout(() => navigate("/trips"), 1000);
+    } catch (err: any) {
+      setFeedback({ type: "err", text: err?.message || "예약 요청 중 오류가 발생했습니다." });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="detail-container bs-detail">
+      <Link to="/" className="bs-detail__back">
+        <ArrowLeft size={16} /> 전체 공간으로 돌아가기
+      </Link>
+
+      <div className="bs-detail__header">
+        <h1>{space.title}</h1>
+        <div className="bs-detail__meta">
+          <span className="bs-detail__rating">
+            <Star size={14} fill="#222222" stroke="#222222" />
+            <strong>{space.rating.toFixed(2)}</strong>
+            <span>(후기 {space.reviewCount}개)</span>
+          </span>
+          <span>·</span>
+          <span className="bs-detail__loc">
+            <MapPin size={14} /> {space.city} {space.district}
+            {space.addressDetail ? ` · ${space.addressDetail}` : ""}
+          </span>
+        </div>
+      </div>
+
+      {/* Airbnb 5-Photo Bento Gallery */}
+      <div className={`bs-gallery bs-gallery--count-${Math.min(images.length, 5)}`}>
+        <div className="bs-gallery__main">
+          <img src={images[0]} alt={space.title} />
+        </div>
+        {images.length > 1 && (
+          <div className="bs-gallery__sub">
+            {images.slice(1, 5).map((url, idx) => (
+              <div key={idx} className="bs-gallery__sub-item">
+                <img src={url} alt={`${space.title} ${idx + 2}`} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bs-detail__content">
+        <div className="bs-detail__left">
+          <section className="bs-detail__host-bar">
+            <div>
+              <h2>
+                {space.hostName} 님이 호스팅하는 {CATEGORY_LABELS[space.category] || "보관 공간"}
+              </h2>
+              <p>
+                S박스 최대 {space.maxBoxesS}개 · M박스 최대 {space.maxBoxesM}개 · L박스 최대 {space.maxBoxesL}개
+              </p>
+            </div>
+            <div className="bs-detail__host-avatar">
+              {space.hostAvatarUrl ? (
+                <img src={space.hostAvatarUrl} alt={space.hostName} />
+              ) : (
+                <span>{space.hostName.slice(0, 1)}</span>
+              )}
+            </div>
+          </section>
+
+          <section className="bs-detail__section">
+            <h3>규격 박스별 잔여 수량 및 월 요금</h3>
+            <div className="bs-spec-list">
+              {BOX_SPECS.map((spec) => {
+                const avail = availableMap[spec.size];
+                const price = priceMap[spec.size];
+                return (
+                  <div
+                    key={spec.size}
+                    className={`bs-spec-item ${boxSize === spec.size ? "is-selected" : ""}`}
+                    onClick={() => handleSizeChange(spec.size)}
+                  >
+                    <div className="bs-spec-item__left">
+                      <span className="bs-spec-item__badge">{spec.size}</span>
+                      <div>
+                        <strong>{spec.label}</strong>
+                        <p>
+                          {spec.dimensions} ({spec.maxWeight}) · {spec.examples}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bs-spec-item__right">
+                      <strong>{formatKRW(price)}/월</strong>
+                      <span className={avail > 0 ? "avail" : "soldout"}>
+                        {avail > 0 ? `잔여 ${avail}박스` : "마감"}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="bs-detail__section">
+            <h3>공간 소개</h3>
+            <p className="bs-detail__desc">{space.description}</p>
+          </section>
+
+          <section className="bs-detail__section">
+            <h3>보관 환경 및 편의시설</h3>
+            <div className="bs-amenities">
+              {space.amenities.map((item) => (
+                <div key={item} className="bs-amenities__item">
+                  <CheckCircle2 size={18} />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="bs-detail__section">
+            <h3>보관 이용 규칙</h3>
+            <div className="bs-rules-box">
+              <ShieldCheck size={20} />
+              <p>{space.rules}</p>
+            </div>
+          </section>
+        </div>
+
+        <aside className="bs-detail__right">
+          <form className="bs-booking-card" onSubmit={handleReserve}>
+            <div className="bs-booking-card__price-row">
+              <div>
+                <strong>{formatKRW(unitPrice)}</strong>
+                <span> / {boxSize}박스·월</span>
+              </div>
+              <span className="bs-booking-card__rating">
+                <Star size={13} fill="#222222" stroke="#222222" /> {space.rating.toFixed(2)}
+              </span>
+            </div>
+
+            <div className="bs-booking-card__sizes">
+              {(["S", "M", "L"] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  className={boxSize === sz ? "is-active" : ""}
+                  onClick={() => handleSizeChange(sz)}
+                >
+                  <strong>{sz} 박스</strong>
+                  <span>잔여 {availableMap[sz]}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="bs-booking-card__grid">
+              <div className="bs-booking-card__cell">
+                <label>보관 시작일</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="bs-booking-card__cell">
+                <label>보관 기간</label>
+                <select value={months} onChange={(e) => setMonths(Number(e.target.value))}>
+                  <option value={1}>1개월</option>
+                  <option value={2}>2개월</option>
+                  <option value={3}>3개월</option>
+                  <option value={6}>6개월</option>
+                  <option value={12}>12개월</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="bs-booking-card__stepper">
+              <div>
+                <label>박스 수량</label>
+                <span>최대 {currentAvailable}개 예약 가능</span>
+              </div>
+              <div className="bs-stepper-ctrl">
+                <button
+                  type="button"
+                  disabled={boxCount <= 1}
+                  onClick={() => setBoxCount((c) => Math.max(1, c - 1))}
+                >
+                  <Minus size={14} />
+                </button>
+                <strong>{boxCount}</strong>
+                <button
+                  type="button"
+                  disabled={boxCount >= currentAvailable}
+                  onClick={() => setBoxCount((c) => Math.min(currentAvailable, c + 1))}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+
+            <div className="bs-booking-card__memo">
+              <label>보관 물품 간단 메모 (선택)</label>
+              <input
+                type="text"
+                placeholder="예: 겨울 패딩, 캠핑 장비, 서적 등"
+                value={memo}
+                onChange={(e) => setMemo(e.target.value)}
+              />
+            </div>
+
+            {feedback && (
+              <div className={`bs-booking-card__feedback ${feedback.type}`}>
+                {feedback.text}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="btn-primary bs-booking-card__cta"
+              disabled={submitting || currentAvailable < 1}
+            >
+              <Package size={17} />
+              {submitting
+                ? "예약 요청 중..."
+                : currentAvailable < 1
+                  ? "해당 규격 마감"
+                  : user
+                    ? "보관 예약 요청하기"
+                    : "로그인 후 예약 요청하기"}
+            </button>
+
+            <p className="bs-booking-card__note">호스트 승인 전까지는 결제가 진행되지 않습니다.</p>
+
+            <div className="bs-booking-card__summary">
+              <div>
+                <span>
+                  {formatKRW(unitPrice)} × {boxCount}박스 × {months}개월
+                </span>
+                <span>{formatKRW(subtotal)}</span>
+              </div>
+              <div>
+                <span>박스스테이 안전보관 수수료 (8%)</span>
+                <span>{formatKRW(serviceFee)}</span>
+              </div>
+              <div className="total">
+                <strong>총 예상 금액</strong>
+                <strong>{formatKRW(totalPrice)}</strong>
+              </div>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div>
+  );
+}
